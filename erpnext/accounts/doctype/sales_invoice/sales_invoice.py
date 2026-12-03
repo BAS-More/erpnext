@@ -67,6 +67,36 @@ from erpnext.stock.doctype.delivery_note.delivery_note import update_billed_amou
 from erpnext.stock.doctype.serial_no.serial_no import get_serial_nos
 from erpnext.stock.utils import get_bin_qty_map
 
+<<<<<<< HEAD
+=======
+from .services.fixed_assets import FixedAssetService
+from .services.inter_company import (
+	unlink_inter_company_doc,
+	update_linked_doc,
+	validate_inter_company_party,
+)
+from .services.loyalty import LoyaltyService
+from .services.pos import (
+	PartialPaymentValidationError,
+	POSService,
+	check_mode_of_payment_permission,
+	get_all_mode_of_payments,
+	get_mode_of_payment_info,
+	get_mode_of_payments_info,
+	update_multi_mode_option,
+)
+from .services.pos import (
+	get_bank_cash_account as _get_bank_cash_account,
+)
+from .services.status import (
+	StatusService,
+	get_discounting_status,
+	get_total_in_party_account_currency,
+	is_overdue,
+)
+from .services.timesheet_billing import TimesheetBillingService
+
+>>>>>>> 57a15ca (fix(accounts): skip other companies' rows when checking mode of payment access)
 form_grid_templates = {"items": "templates/form_grid/item_grid.html"}
 
 NO_EXPIRY_DATE = "9999-12-31"
@@ -2717,6 +2747,7 @@ def make_regional_gl_entries(gl_entries, doc):
 	return gl_entries
 
 
+<<<<<<< HEAD
 def make_inter_company_transaction(doctype, source_name, target_doc=None):
 	if doctype in ["Sales Invoice", "Sales Order"]:
 		source_doc = frappe.get_doc(doctype, source_name)
@@ -2959,6 +2990,13 @@ def clear_item_tax_template_of_other_company(item, company):
 		and frappe.get_cached_value("Item Tax Template", item.item_tax_template, "company") != company
 	):
 		item.item_tax_template = None
+=======
+@frappe.whitelist()
+def get_bank_cash_account(mode_of_payment: str, company: str) -> dict:
+	frappe.has_permission("Company", "select", company, throw=True)
+	check_mode_of_payment_permission(mode_of_payment)
+	return _get_bank_cash_account(mode_of_payment, company)
+>>>>>>> 57a15ca (fix(accounts): skip other companies' rows when checking mode of payment access)
 
 
 @frappe.whitelist()
