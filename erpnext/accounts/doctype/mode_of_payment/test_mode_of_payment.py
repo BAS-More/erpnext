@@ -2,7 +2,11 @@
 # See license.txt
 
 import frappe
+<<<<<<< HEAD
 from frappe.tests.utils import FrappeTestCase
+=======
+from frappe.permissions import add_user_permission
+>>>>>>> 80fa6dc (test(accounts): mode of payment default account for company-restricted user)
 
 from erpnext.accounts.doctype.journal_entry.journal_entry import get_default_bank_cash_account
 from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_bank_cash_account
@@ -134,6 +138,27 @@ class TestModeofPayment(FrappeTestCase):
 
 		with self.set_user(self.make_user("mop-sales-user@example.com", "Sales User")):
 			self.assertEqual(get_bank_cash_account(mop.name, COMPANY), {"account": "Cash - _TC"})
+
+	def test_default_account_lookup_ignores_other_company_rows(self):
+		mop = self.make_mop(accounts=[(COMPANY, "Cash - _TC"), ("_Test Company 1", "Cash - _TC1")]).insert()
+		user = self.make_user("mop-company-user@example.com", "Accounts User")
+		add_user_permission("Company", COMPANY, user)
+
+		with self.set_user(user):
+			self.assertEqual(get_bank_cash_account(mop.name, COMPANY), {"account": "Cash - _TC"})
+			self.assertEqual(
+				get_default_bank_cash_account(COMPANY, "Cash", mode_of_payment=mop.name, fetch_balance=False)[
+					"account"
+				],
+				"Cash - _TC",
+			)
+
+		other_mop = self.make_mop(accounts=[(COMPANY, "Cash - _TC")]).insert()
+		add_user_permission("Mode of Payment", other_mop.name, user)
+
+		with self.set_user(user):
+			with self.assertRaises(frappe.PermissionError):
+				get_bank_cash_account(mop.name, COMPANY)
 
 	def make_user(self, email, role=None):
 		user = frappe.new_doc("User")
