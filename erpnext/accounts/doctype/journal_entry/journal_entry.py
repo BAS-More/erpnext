@@ -1384,17 +1384,36 @@ class JournalEntry(AccountsController):
 
 @frappe.whitelist()
 def get_default_bank_cash_account(
+<<<<<<< HEAD
 	company, account_type=None, mode_of_payment=None, account=None, *, fetch_balance=True
 ):
 	from erpnext.accounts.doctype.sales_invoice.sales_invoice import get_mode_of_payment_account
+=======
+	company: str,
+	account_type: str | None = None,
+	mode_of_payment: str | None = None,
+	account: str | None = None,
+	*,
+	fetch_balance: bool = True,
+) -> dict:
+	from erpnext.accounts.doctype.sales_invoice.services.pos import (
+		check_mode_of_payment_permission,
+		get_bank_cash_account,
+	)
+>>>>>>> 57a15ca (fix(accounts): skip other companies' rows when checking mode of payment access)
 
 	# `select`, not `read`: this also runs server-side from get_payment_entry, and Auditor/HR User/Desk
 	# User hold only the select row on Company. doc= brings User Permissions to bear.
 	frappe.has_permission("Company", ptype="select", doc=company, throw=True)
 
 	if mode_of_payment:
+<<<<<<< HEAD
 		frappe.has_permission("Mode of Payment", "select", mode_of_payment, throw=True)
 		account = get_mode_of_payment_account(mode_of_payment, company).get("account")
+=======
+		check_mode_of_payment_permission(mode_of_payment)
+		account = get_bank_cash_account(mode_of_payment, company).get("account")
+>>>>>>> 57a15ca (fix(accounts): skip other companies' rows when checking mode of payment access)
 
 	if not account:
 		"""
