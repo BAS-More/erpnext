@@ -3380,8 +3380,14 @@ def clear_item_tax_template_of_other_company(item, company):
 def get_bank_cash_account(mode_of_payment: str, company: str) -> dict:
 	frappe.has_permission("Company", "select", company, throw=True)
 	check_mode_of_payment_permission(mode_of_payment)
+<<<<<<< HEAD
 	return _get_bank_cash_account(mode_of_payment, company)
 >>>>>>> 57a15ca (fix(accounts): skip other companies' rows when checking mode of payment access)
+=======
+	result = _get_bank_cash_account(mode_of_payment, company)
+	frappe.has_permission("Account", "select", result["account"], throw=True)
+	return result
+>>>>>>> 5a58af7 (fix(accounts): check access to the mode of payment default account)
 
 
 @frappe.whitelist()
